@@ -27,6 +27,15 @@ button,input,select,textarea{font-family:inherit;font-size:inherit}
 .sidebar-logo-name{font-size:15px;font-weight:700;color:#fff;letter-spacing:-.01em}
 .sidebar-logo-sub{font-size:11px;color:rgba(255,255,255,.5);margin-top:1px}
 .sidebar-nav{flex:1;padding:.5rem 0}
+  <div id="lock-screen" style="position:fixed; inset:0; background:#085041; z-index:9999; display:flex; align-items:center; justify-content:center; font-family:sans-serif;">
+  <div style="background:white; padding:40px; border-radius:15px; width:90%; max-width:350px; text-align:center; box-shadow:0 10px 25px rgba(0,0,0,0.5);">
+    <h2 style="margin:0; font-size:18px; color:#333;">RONO FINANCIAL</h2>
+    <p style="font-size:10px; color:#888; margin-bottom:20px; letter-spacing:2px;">ENTER LICENSE KEY</p>
+    <input type="password" id="pass-input" placeholder="••••••••" style="width:100%; padding:12px; border:1px solid #ddd; border-radius:8px; text-align:center; font-size:18px;">
+    <button onclick="unlock()" style="width:100%; background:#0f5c47; color:white; border:none; padding:12px; border-radius:8px; margin-top:15px; font-weight:bold; cursor:pointer;">Unlock System</button>
+    <p id="fail-msg" style="color:red; font-size:12px; margin-top:15px; display:none;">Invalid Key. Access Denied.</p>
+  </div>
+</div>
 .snav-btn{display:flex;align-items:center;gap:10px;width:100%;padding:9px 1rem;background:none;border:none;color:rgba(255,255,255,.65);font-size:13px;font-weight:500;cursor:pointer;border-radius:0;transition:all .15s;text-align:left}
 .snav-btn:hover{background:rgba(255,255,255,.08);color:#fff}
 .snav-btn.active{background:rgba(255,255,255,.15);color:#fff;font-weight:600}
@@ -989,6 +998,26 @@ Brief note on key tax obligations based on the figures (VAT, PAYE, corporate tax
 
 Keep it concise, specific, and practical. Speak as a trusted accountant.`;
   try{
+    // --- MASTER SECURITY KEY ---
+  const SECRET_KEY = "Ngash2026"; 
+
+  function unlock() {
+    const input = document.getElementById('pass-input').value;
+    if (input === SECRET_KEY) {
+      document.getElementById('lock-screen').style.display = 'none';
+      sessionStorage.setItem('app_unlocked', 'true');
+    } else {
+      document.getElementById('fail-msg').style.display = 'block';
+    }
+  }
+
+  // Check if already unlocked when page loads
+  if (sessionStorage.getItem('app_unlocked') === 'true') {
+    window.addEventListener('DOMContentLoaded', () => {
+      const lock = document.getElementById('lock-screen');
+      if(lock) lock.style.display = 'none';
+    });
+  }
     const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
     const d=await r.json();
     const text=d.content?.map(c=>c.text||'').join('')||'';
